@@ -516,8 +516,35 @@ export function CartPage() {
     state: "",
     zipCode: "",
   });
-  const [pickupDate, setPickupDate] = useState("");
-  const [pickupTime, setPickupTime] = useState("");
+  // Pickup date/time survive the Google sign-in redirect (full page reload)
+  // by being kept in localStorage. Stale (past) dates are discarded.
+  const PICKUP_STORAGE_KEY = "cartPickupSelection";
+  const readSavedPickup = (): { date: string; time: string } => {
+    try {
+      const raw = localStorage.getItem(PICKUP_STORAGE_KEY);
+      if (!raw) return { date: "", time: "" };
+      const saved = JSON.parse(raw);
+      const today = new Date().toISOString().split("T")[0];
+      if (saved?.date && saved.date < today) return { date: "", time: "" };
+      return { date: saved?.date || "", time: saved?.time || "" };
+    } catch {
+      return { date: "", time: "" };
+    }
+  };
+  const [pickupDate, setPickupDate] = useState(() => readSavedPickup().date);
+  const [pickupTime, setPickupTime] = useState(() => readSavedPickup().time);
+  useEffect(() => {
+    try {
+      if (pickupDate || pickupTime) {
+        localStorage.setItem(
+          PICKUP_STORAGE_KEY,
+          JSON.stringify({ date: pickupDate, time: pickupTime }),
+        );
+      }
+    } catch {
+      /* storage unavailable */
+    }
+  }, [pickupDate, pickupTime]);
   const [taxPercentage, setTaxPercentage] = useState(0);
   const [discountPercentage, setDiscountPercentage] = useState(0);
   // Per-shop delivery config (Settings → Profile → Delivery charges).

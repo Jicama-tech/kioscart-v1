@@ -650,6 +650,7 @@ Thank you!`,
         onSuccess: ({ paymentId }) => {
           setTransactionId(paymentId);
           setPaymentSubmitted(true);
+          localStorage.removeItem("cartPickupSelection");
           clearCart(state.shopkeeperId);
           toast({
             duration: 6000,
@@ -714,6 +715,7 @@ Thank you!`,
       }
 
       setPaymentSubmitted(true);
+      localStorage.removeItem("cartPickupSelection");
       clearCart(state.shopkeeperId); // Use clearCart from context
       toast({
         duration: 5000,
